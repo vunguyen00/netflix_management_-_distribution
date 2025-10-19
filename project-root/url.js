@@ -1,0 +1,1 @@
+export const BASE_URL = 'https://dailywithminh.com/api'; // thay duong dan do vao day

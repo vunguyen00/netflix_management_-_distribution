@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie check</title>
+    <link rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/7/75/Netflix_icon.svg">
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+    <main>
+        <section id="get-account" class="container">
+            <h1>TRA CỨU COOKIE</h1>
+            <div class="form-group">
+                <input type="text" id="account-key" placeholder="Nhập login_key..." />
+                <center><button onclick="handleGetAccount()">Lấy tài khoản</button></center>
+            </div>
+            <div id="account-error" class="error" style="display:none;"></div>
+            <div id="account-info" class="result" style="display:none;">
+                <p><strong>Username:</strong> 
+                    <span id="info-guest_name"></span> 
+                </p>
+                <p><strong>cookies:</strong> 
+                    <span id="info-cookies" data-full=""></span> 
+                    <button class="copy-btn" onclick="copySingleField('info-cookies')">📋</button>
+                </p>
+            </div>
+        </section>
+    </main>
+    <script>
+        async function handleGetAccount() {
+            const key = document.getElementById("account-key").value.trim();
+            const errorDiv = document.getElementById("account-error");
+            const infoDiv = document.getElementById("account-info");
+
+            errorDiv.style.display = "none";
+            infoDiv.style.display = "none";
+
+            if (!key) {
+                errorDiv.textContent = "Vui lòng nhập login_key.";
+                errorDiv.style.display = "block";
+                return;
+            }
+
+            try {
+                const res = await fetch(`https://dailywithminh.com/api/get-data?login_key=${encodeURIComponent(key)}`);
+                if (!res.ok) throw new Error("Không thể kết nối máy chủ.");
+
+                const data = await res.json();
+                const accounts = Object.values(data.accounts || {});
+                const acc = accounts.find(a => a.login_key === key);
+
+                if (!acc) {
+                    errorDiv.textContent = "Không tìm thấy tài khoản với login_key này.";
+                    errorDiv.style.display = "block";
+                    return;
+                }
+
+                document.getElementById("info-guest_name").textContent = acc.guest_name || "-";
+
+                const cookiesSpan = document.getElementById("info-cookies");
+                const fullCookies = acc.cookies || "-";
+                cookiesSpan.textContent = fullCookies.length > 20 ? fullCookies.slice(0, 20) + "..." : fullCookies;
+                cookiesSpan.setAttribute("data-full", fullCookies);
+
+                infoDiv.style.display = "block";
+            } catch (err) {
+                errorDiv.textContent = "Lỗi hệ thống hoặc kết nối.";
+                errorDiv.style.display = "block";
+            }
+        }
+
+        function copySingleField(id) {
+            const el = document.getElementById(id);
+            const fullText = el.getAttribute("data-full") || el.textContent;
+
+            navigator.clipboard.writeText(fullText).then(() => {
+                alert("Đã sao chép!");
+            }).catch(() => {
+                alert("Không thể sao chép.");
+            });
+        }
+    </script>
+</body>
+</html>
